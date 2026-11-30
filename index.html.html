@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo de Identidad Autosoberana (SSI): De Web2 a Web3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#141d2f',
+                            900: '#0b1120',
+                            950: '#060a14',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flow': 'flowDash 1.5s linear infinite',
+                    },
+                    keyframes: {
+                        flowDash: {
+                            '0%': { strokeDashoffset: '24' },
+                            '100%': { strokeDashoffset: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060a14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+        }
+        .glass-card {
+            background: rgba(20, 29, 47, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            transition: all 0.25s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.35);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.35);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.15));
+            border-color: rgba(34, 211, 238, 0.5);
+            color: #ffffff;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Fondo decorativo sutil -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Encabezado Compacto y Profesional -->
+        <header class="glass-panel rounded-2xl p-5 sm:p-6 mb-6 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium mb-2.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Recurso Interactivo Web3 • Gestión de Identidad Digital</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white">
+                        Simulador Interactivo de Identidad Autosoberana (SSI):
+                        <span class="bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">De Web2 a Web3</span>
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1.5 max-w-3xl leading-relaxed">
+                        Explora de forma práctica cómo los Identificadores Descentralizados (DID), las Credenciales Verificables y las Pruebas de Conocimiento Cero devuelven el control de los datos personales al usuario.
+                    </p>
+                </div>
+
+                <!-- Badge de estado del sistema -->
+                <div class="flex items-center gap-3 self-start md:self-center bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 shrink-0">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <div class="text-xs">
+                        <div class="text-slate-300 font-medium">Red Didáctica W3C</div>
+                        <div class="text-slate-500 font-mono text-[11px]">did:web3:sim-2026</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación por Pestañas -->
+            <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-slate-800/80" role="tablist">
+                <button id="tab-btn-1" onclick="switchTab(1)" class="tab-active flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border border-slate-800 text-left transition-all cursor-pointer">
+                    <div class="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0">
+                        <i data-lucide="network" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-semibold">1. El Triángulo de Confianza</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Flujo Emisor, Titular y Verificador</div>
+                    </div>
+                </button>
+
+                <button id="tab-btn-2" onclick="switchTab(2)" class="flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 hover:bg-slate-800/60 text-left transition-all cursor-pointer">
+                    <div class="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+                        <i data-lucide="eye-off" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-semibold">2. Laboratorio de Privacidad</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Pruebas de Conocimiento Cero (ZKP)</div>
+                    </div>
+                </button>
+
+                <button id="tab-btn-3" onclick="switchTab(3)" class="flex items-center justify-center sm:justify-start gap-3 px-4 py-3 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 hover:bg-slate-800/60 text-left transition-all cursor-pointer">
+                    <div class="p-2 rounded-lg bg-blue-500/15 text-blue-400 shrink-0">
+                        <i data-lucide="git-compare" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-semibold">3. Comparador Web2 vs. Web3</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Escenarios reales de seguridad</div>
+                    </div>
+                </button>
+            </nav>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 1: EL TRIÁNGULO DE CONFIANZA (SIMULADOR DE FLUJO)             -->
+        <!-- ===================================================================== -->
+        <section id="tab-content-1" class="space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="share-2" class="w-5 h-5 text-cyan-400"></i>
+                            Simulador del Ecosistema de Identidad Autosoberana
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Ejecuta los 3 pasos en orden para observar cómo viaja una credencial sin depender de servidores centrales.
+                        </p>
+                    </div>
+                    <button onclick="resetTriangle()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition cursor-pointer self-start">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Reiniciar simulación
+                    </button>
+                </div>
+
+                <!-- Diagrama Visual Animado del Triángulo -->
+                <div class="relative bg-slate-950/80 border border-slate-800/90 rounded-2xl p-5 sm:p-8 mb-6 overflow-hidden">
+                    <!-- Indicador de progreso -->
+                    <div class="flex items-center justify-between max-w-md mx-auto mb-6 text-xs">
+                        <span id="badge-step-1" class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium">Paso 1: Emisión</span>
+                        <span class="h-px flex-1 bg-slate-800 mx-2"></span>
+                        <span id="badge-step-2" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700 font-medium">Paso 2: Custodia</span>
+                        <span class="h-px flex-1 bg-slate-800 mx-2"></span>
+                        <span id="badge-step-3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700 font-medium">Paso 3: Verificación</span>
+                    </div>
+
+                    <!-- Nodos Interactivos -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch relative z-10">
+                        <!-- Nodo 1: Emisor -->
+                        <div id="node-issuer" class="glass-card rounded-2xl p-5 flex flex-col justify-between border-cyan-500/40 glow-cyan">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 bg-cyan-950/80 px-2.5 py-0.5 rounded-md border border-cyan-800/50">Nodo 1 • Emisor</span>
+                                    <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-400">
+                                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-base font-bold text-white">Universidad Continental</h3>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Emite el certificado académico digital firmado con su clave privada institucional y registra su identificador público en Blockchain.
+                                </p>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-slate-800">
+                                <button id="btn-step-1" onclick="runStep1()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i data-lucide="file-signature" class="w-4 h-4"></i>
+                                    1. Emitir Credencial Verificable
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nodo 2: Titular -->
+                        <div id="node-holder" class="glass-card rounded-2xl p-5 flex flex-col justify-between opacity-65">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded-md border border-emerald-800/50">Nodo 2 • Titular</span>
+                                    <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
+                                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-base font-bold text-white">Tu Wallet Digital (Celular)</h3>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Almacenas la credencial cifrada de forma local. Ninguna nube externa tiene acceso ni puede revocar tu control sobre ella.
+                                </p>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-slate-800">
+                                <button id="btn-step-2" onclick="runStep2()" disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-500 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-not-allowed">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    2. Guardar en mi Wallet
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nodo 3: Verificador -->
+                        <div id="node-verifier" class="glass-card rounded-2xl p-5 flex flex-col justify-between opacity-65">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[11px] font-mono uppercase tracking-wider text-blue-400 bg-blue-950/80 px-2.5 py-0.5 rounded-md border border-blue-800/50">Nodo 3 • Verificador</span>
+                                    <div class="p-2 rounded-xl bg-blue-500/15 text-blue-400">
+                                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <h3 class="text-base font-bold text-white">Empresa Empleadora</h3>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Comprueba al instante que tu título es auténtico consultando la firma criptográfica en Blockchain, sin llamar a la universidad.
+                                </p>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-slate-800">
+                                <button id="btn-step-3" onclick="runStep3()" disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-500 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-not-allowed">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    3. Validar Autenticidad
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capa Base: Red Blockchain Descentralizada -->
+                    <div class="mt-6 pt-5 border-t border-dashed border-slate-800">
+                        <div id="blockchain-layer" class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                                    <i data-lucide="blocks" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+                                        Capa de Confianza Descentralizada (Blockchain)
+                                        <span id="chain-status" class="text-[11px] font-normal px-2 py-0.5 rounded bg-slate-800 text-slate-400">En espera de operación</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">
+                                        No guarda tus datos personales; únicamente aloja los identificadores públicos (DID) y claves de verificación criptográfica.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="font-mono text-[11px] text-cyan-300 bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 w-full sm:w-auto text-center">
+                                <span id="did-hash-display">DID: pendiente de emisión...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consola de Explicación Dinámica -->
+                <div id="triangle-feedback" class="rounded-xl bg-slate-900/90 border border-cyan-500/25 p-4 sm:p-5 flex items-start gap-3.5">
+                    <div class="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0 mt-0.5">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        <h4 id="feedback-title" class="font-semibold text-white">¿Cómo funciona este triángulo?</h4>
+                        <p id="feedback-text" class="text-slate-300 mt-1 leading-relaxed">
+                            Haz clic en <strong class="text-cyan-300">"1. Emitir Credencial Verificable"</strong> para simular cómo una universidad entrega un grado académico digital directamente al estudiante sin intermediarios centrales.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 2: LABORATORIO DE PRIVACIDAD (ZERO-KNOWLEDGE PROOFS - ZKP)    -->
+        <!-- ===================================================================== -->
+        <section id="tab-content-2" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="mb-6">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="lock" class="w-5 h-5 text-emerald-400"></i>
+                        Laboratorio de Pruebas de Conocimiento Cero (Zero-Knowledge Proofs)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Comprueba cómo puedes demostrar un requisito específico sin revelar el resto de tu información personal sensible.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Columna Izquierda: Tu Credencial Completa en la Wallet -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 border-slate-700/80">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="id-card" class="w-4 h-4 text-cyan-400"></i>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Tu Credencial en Wallet</span>
+                            </div>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Almacenamiento Local</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Nombre Completo:</span>
+                                <span class="font-semibold text-white">Valeria Mendoza Ríos</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Documento (DNI):</span>
+                                <span class="font-mono text-white">72849105</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Fecha de Nacimiento:</span>
+                                <span class="font-mono text-white">14/05/2003 (23 años)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Institución:</span>
+                                <span class="font-semibold text-white">Universidad Continental</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Estado Académico:</span>
+                                <span class="font-semibold text-emerald-400">Egresada Titulada</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                                <span class="text-slate-400">Promedio Ponderado:</span>
+                                <span class="font-mono text-white">17.8 / 20</span>
+                            </div>
+                        </div>
+
+                        <!-- Selector de Solicitud de Tercero -->
+                        <div class="mt-5 pt-4 border-t border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-300 mb-2.5">
+                                Elige qué requisito te pide comprobar un tercero:
+                            </label>
+                            <div class="grid grid-cols-1 gap-2">
+                                <button id="zkp-req-1" onclick="selectZkpScenario('age')" class="p-3 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-left transition cursor-pointer">
+                                    <div class="text-xs font-semibold text-white">Escenario A: Acceso a plataforma financiera</div>
+                                    <div class="text-[11px] text-emerald-300 mt-0.5">Requisito: "Demostrar que eres mayor de 18 años"</div>
+                                </button>
+                                <button id="zkp-req-2" onclick="selectZkpScenario('degree')" class="p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer">
+                                    <div class="text-xs font-semibold text-slate-200">Escenario B: Postulación laboral</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Requisito: "Demostrar grado de egresada universitaria"</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Comparación Visual Web2 vs Web3 (ZKP) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <!-- Caja Web2 (Exposición Total) -->
+                        <div class="rounded-2xl bg-rose-950/20 border border-rose-500/30 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="p-1.5 rounded-lg bg-rose-500/20 text-rose-400">
+                                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                                    </span>
+                                    <h3 class="text-sm font-bold text-rose-200">Modelo Tradicional (Web2): Sobreexposición de Datos</h3>
+                                </div>
+                                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">Riesgo Alto</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                                Para validar un solo dato, debes subir una foto o PDF de tu documento completo. La empresa almacena toda tu información en su base de datos:
+                            </p>
+                            <div id="web2-exposed-box" class="bg-slate-950/90 border border-rose-500/25 rounded-xl p-3.5 font-mono text-[11px] text-rose-200 space-y-1">
+                                <!-- Dinámico via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Caja Web3 ZKP (Privacidad Selectiva) -->
+                        <div class="rounded-2xl bg-emerald-950/20 border border-emerald-500/35 p-5 glow-emerald">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
+                                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                    </span>
+                                    <h3 class="text-sm font-bold text-emerald-200">Modelo Web3 (Prueba de Conocimiento Cero - ZKP)</h3>
+                                </div>
+                                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Privacidad Total</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                                Tu wallet genera una prueba matemática verificable. El tercero recibe únicamente la confirmación del requisito sin ver tus datos sensibles:
+                            </p>
+                            <div id="web3-zkp-box" class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3.5 font-mono text-[11px] text-emerald-300 space-y-1.5">
+                                <!-- Dinámico via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 3: COMPARADOR INTERACTIVO WEB2 VS. WEB3                       -->
+        <!-- ===================================================================== -->
+        <section id="tab-content-3" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="scale" class="w-5 h-5 text-blue-400"></i>
+                            Impacto en la Vida Real: Web2 vs. Web3
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Selecciona una situación cotidiana para contrastar qué sucede con tu identidad digital en ambos paradigmas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botones de Escenarios -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                    <button id="scen-btn-login" onclick="selectComparison('login')" class="p-3.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 text-left transition cursor-pointer">
+                        <div class="flex items-center gap-2 text-cyan-300 font-semibold text-xs sm:text-sm">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                            Inicio de Sesión
+                        </div>
+                        <p class="text-[11px] text-slate-300 mt-1">Acceso a servicios y plataformas digitales.</p>
+                    </button>
+
+                    <button id="scen-btn-breach" onclick="selectComparison('breach')" class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer">
+                        <div class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+                            Ciberataque a una Empresa
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Filtración en los servidores de un proveedor.</p>
+                    </button>
+
+                    <button id="scen-btn-portability" onclick="selectComparison('portability')" class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer">
+                        <div class="flex items-center gap-2 text-slate-200 font-semibold text-xs sm:text-sm">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
+                            Portabilidad de Historial
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Llevar tus certificados de un lugar a otro.</p>
+                    </button>
+                </div>
+
+                <!-- Tarjetas de Contraste Lado a Lado -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Lado Web2 -->
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold mb-4">
+                                <i data-lucide="server" class="w-3.5 h-3.5 text-rose-400"></i>
+                                Modelo Centralizado (Web2)
+                            </div>
+                            <h3 id="comp-web2-title" class="text-base sm:text-lg font-bold text-white mb-2">
+                                Contraseñas repetidas o "Iniciar con Google/Meta"
+                            </h3>
+                            <p id="comp-web2-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                                Cada plataforma crea un perfil aislado sobre ti. Si usas un proveedor social para entrar, esa corporación rastrea qué sitios visitas, a qué hora entras y monetiza tu comportamiento.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800/90 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Control del usuario:</span>
+                            <span id="comp-web2-metric" class="font-semibold text-rose-400">Bajo (Dependiente del proveedor)</span>
+                        </div>
+                    </div>
+
+                    <!-- Lado Web3 -->
+                    <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-cyan-950/30 border border-cyan-500/35 p-5 sm:p-6 flex flex-col justify-between glow-cyan">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-semibold mb-4">
+                                <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                Identidad Autosoberana (Web3)
+                            </div>
+                            <h3 id="comp-web3-title" class="text-base sm:text-lg font-bold text-white mb-2">
+                                Autenticación criptográfica directa con tu Wallet
+                            </h3>
+                            <p id="comp-web3-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                                Firmas un desafío criptográfico único desde tu billetera sin entregar contraseñas ni correos. Nadie actúa como intermediario ni rastrea tu actividad entre plataformas.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-cyan-500/20 flex items-center justify-between text-xs">
+                            <span class="text-slate-300">Control del usuario:</span>
+                            <span id="comp-web3-metric" class="font-semibold text-emerald-400">Total (Soberanía criptográfica)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pie de página académico -->
+        <footer class="mt-6 text-center text-[11px] text-slate-500 pb-2">
+            Simulador educativo basado en los estándares W3C Decentralized Identifiers (DIDs) v1.0 y Verifiable Credentials Data Model • Recurso Multiformato Web3.
+        </footer>
+
+    </div>
+
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // =========================================================================
+        // 1. NAVEGACIÓN ENTRE PESTAÑAS
+        // =========================================================================
+        function switchTab(tabIndex) {
+            for (let i = 1; i <= 3; i++) {
+                const content = document.getElementById(`tab-content-${i}`);
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabIndex) {
+                    content.classList.remove('hidden');
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('bg-slate-900/40', 'text-slate-300');
+                } else {
+                    content.classList.add('hidden');
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('bg-slate-900/40', 'text-slate-300');
+                }
+            }
+        }
+
+        // =========================================================================
+        // 2. LÓGICA DEL TRIÁNGULO DE CONFIANZA (PESTAÑA 1)
+        // =========================================================================
+        let currentStep = 0;
+
+        function runStep1() {
+            currentStep = 1;
+            const randomHash = 'did:web3:uc-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+            // Actualizar UI Paso 1
+            const btn1 = document.getElementById('btn-step-1');
+            btn1.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Credencial Emitida';
+            btn1.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-default';
+            btn1.disabled = true;
+
+            // Habilitar Paso 2
+            const node2 = document.getElementById('node-holder');
+            node2.classList.remove('opacity-65');
+            node2.classList.add('border-emerald-500/40', 'glow-emerald');
+
+            const btn2 = document.getElementById('btn-step-2');
+            btn2.disabled = false;
+            btn2.className = 'w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer';
+
+            // Actualizar Badges y Blockchain
+            document.getElementById('badge-step-1').className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium';
+            document.getElementById('badge-step-2').className = 'px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium';
+
+            document.getElementById('chain-status').textContent = 'Firma pública registrada';
+            document.getElementById('chain-status').className = 'text-[11px] font-medium px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+            document.getElementById('did-hash-display').textContent = randomHash;
+
+            // Feedback educativo
+            document.getElementById('feedback-title').textContent = 'Paso 1 completado: Emisión criptográfica';
+            document.getElementById('feedback-text').innerHTML = 'La universidad ha generado una <strong class="text-cyan-300">Credencial Verificable (VC)</strong> firmada digitalmente. En la Blockchain solo se ancló la huella pública (<span class="font-mono text-xs text-cyan-300">' + randomHash + '</span>), manteniendo tus datos personales fuera de la red pública.';
+
+            lucide.createIcons();
+        }
+
+        function runStep2() {
+            if (currentStep < 1) return;
+            currentStep = 2;
+
+            // Actualizar UI Paso 2
+            const btn2 = document.getElementById('btn-step-2');
+            btn2.innerHTML = '<i data-lucide="shield" class="w-4 h-4"></i> Guardada en tu Wallet';
+            btn2.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-default';
+            btn2.disabled = true;
+
+            // Habilitar Paso 3
+            const node3 = document.getElementById('node-verifier');
+            node3.classList.remove('opacity-65');
+            node3.classList.add('border-blue-500/40', 'glow-cyan');
+
+            const btn3 = document.getElementById('btn-step-3');
+            btn3.disabled = false;
+            btn3.className = 'w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer';
+
+            // Actualizar Badges
+            document.getElementById('badge-step-2').className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium';
+            document.getElementById('badge-step-3').className = 'px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium';
+
+            // Feedback educativo
+            document.getElementById('feedback-title').textContent = 'Paso 2 completado: Soberanía y custodia local';
+            document.getElementById('feedback-text').innerHTML = 'Tu credencial ya vive cifrada dentro de <strong class="text-emerald-300">tu propia billetera digital</strong>. A diferencia de Web2, ninguna empresa guarda una copia maestra ni puede bloquear tu acceso a tus propios documentos.';
+
+            lucide.createIcons();
+        }
+
+        function runStep3() {
+            if (currentStep < 2) return;
+            currentStep = 3;
+
+            // Actualizar UI Paso 3
+            const btn3 = document.getElementById('btn-step-3');
+            btn3.innerHTML = '<i data-lucide="badge-check" class="w-4 h-4"></i> Identidad Verificada';
+            btn3.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-default';
+            btn3.disabled = true;
+
+            // Actualizar Badges y Blockchain
+            document.getElementById('badge-step-3').className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium';
+            document.getElementById('chain-status').textContent = 'Verificación criptográfica exitosa (0ms)';
+            document.getElementById('chain-status').className = 'text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+
+            // Feedback educativo
+            document.getElementById('feedback-title').textContent = 'Paso 3 completado: Confianza sin intermediarios';
+            document.getElementById('feedback-text').innerHTML = 'La empresa verificó matemáticamente que la firma pertenece a la universidad consultando la red Blockchain. <strong class="text-emerald-300">Resultado:</strong> validación instantánea, cero falsificaciones y sin que la universidad sepa dónde estás postulando.';
+
+            lucide.createIcons();
+        }
+
+        function resetTriangle() {
+            currentStep = 0;
+            // Reset Nodo 1
+            const btn1 = document.getElementById('btn-step-1');
+            btn1.disabled = false;
+            btn1.innerHTML = '<i data-lucide="file-signature" class="w-4 h-4"></i> 1. Emitir Credencial Verificable';
+            btn1.className = 'w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer';
+
+            // Reset Nodo 2
+            const node2 = document.getElementById('node-holder');
+            node2.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between opacity-65';
+            const btn2 = document.getElementById('btn-step-2');
+            btn2.disabled = true;
+            btn2.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> 2. Guardar en mi Wallet';
+            btn2.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-500 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-not-allowed';
+
+            // Reset Nodo 3
+            const node3 = document.getElementById('node-verifier');
+            node3.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between opacity-65';
+            const btn3 = document.getElementById('btn-step-3');
+            btn3.disabled = true;
+            btn3.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> 3. Validar Autenticidad';
+            btn3.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-500 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-not-allowed';
+
+            // Reset Badges y Blockchain
+            document.getElementById('badge-step-1').className = 'px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium';
+            document.getElementById('badge-step-2').className = 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700 font-medium';
+            document.getElementById('badge-step-3').className = 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700 font-medium';
+
+            document.getElementById('chain-status').textContent = 'En espera de operación';
+            document.getElementById('chain-status').className = 'text-[11px] font-normal px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+            document.getElementById('did-hash-display').textContent = 'DID: pendiente de emisión...';
+
+            document.getElementById('feedback-title').textContent = '¿Cómo funciona este triángulo?';
+            document.getElementById('feedback-text').innerHTML = 'Haz clic en <strong class="text-cyan-300">"1. Emitir Credencial Verificable"</strong> para simular cómo una universidad entrega un grado académico digital directamente al estudiante sin intermediarios centrales.';
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 3. LÓGICA DEL LABORATORIO ZKP (PESTAÑA 2)
+        // =========================================================================
+        const zkpData = {
+            age: {
+                web2: `
+                    <div>• Nombre: <span class="text-white">Valeria Mendoza Ríos</span> (Expuesto)</div>
+                    <div>• DNI: <span class="text-white">72849105</span> (Expuesto - Riesgo de suplantación)</div>
+                    <div>• Fecha Nacimiento: <span class="text-white">14/05/2003</span> (Expuesto)</div>
+                    <div>• Foto / Firma manuscrita: <span class="text-white">Copia almacenada en servidor externo</span></div>
+                `,
+                web3: `
+                    <div class="text-slate-400">// Paquete enviado al verificador:</div>
+                    <div>• Nombre y DNI: <span class="text-slate-500">[OCULTO CRIPTOGRÁFICAMENTE]</span></div>
+                    <div>• Fecha exacta: <span class="text-slate-500">[OCULTO CRIPTOGRÁFICAMENTE]</span></div>
+                    <div class="pt-1 text-emerald-400 font-bold">✓ Prueba ZKP: Es_Mayor_De_18 == TRUE (Válido)</div>
+                `
+            },
+            degree: {
+                web2: `
+                    <div>• Certificado PDF completo: <span class="text-white">Enviado por correo/formulario</span></div>
+                    <div>• DNI y código interno: <span class="text-white">72849105</span> (Expuesto)</div>
+                    <div>• Promedio y notas detalladas: <span class="text-white">17.8 / 20</span> (Expuesto innecesariamente)</div>
+                    <div>• Verificación manual: <span class="text-white">Demora de 3 a 7 días hábiles</span></div>
+                `,
+                web3: `
+                    <div class="text-slate-400">// Paquete enviado al verificador:</div>
+                    <div>• DNI y notas individuales: <span class="text-slate-500">[OCULTO CRIPTOGRÁFICAMENTE]</span></div>
+                    <div>• Emisor verificado: <span class="text-cyan-300">did:web3:univ-continental</span></div>
+                    <div class="pt-1 text-emerald-400 font-bold">✓ Prueba ZKP: Grado_Egresada_Válido == TRUE</div>
+                `
+            }
+        };
+
+        function selectZkpScenario(type) {
+            const btnAge = document.getElementById('zkp-req-1');
+            const btnDegree = document.getElementById('zkp-req-2');
+
+            if (type === 'age') {
+                btnAge.className = 'p-3 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-left transition cursor-pointer';
+                btnDegree.className = 'p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer';
+            } else {
+                btnDegree.className = 'p-3 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-left transition cursor-pointer';
+                btnAge.className = 'p-3 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer';
+            }
+
+            document.getElementById('web2-exposed-box').innerHTML = zkpData[type].web2;
+            document.getElementById('web3-zkp-box').innerHTML = zkpData[type].web3;
+        }
+
+        // =========================================================================
+        // 4. LÓGICA DEL COMPARADOR INTERACTIVO (PESTAÑA 3)
+        // =========================================================================
+        const comparisonData = {
+            login: {
+                web2Title: 'Contraseñas repetidas o "Iniciar con Google/Meta"',
+                web2Desc: 'Cada plataforma crea un perfil aislado sobre ti. Si usas un proveedor social para entrar, esa corporación rastrea qué sitios visitas, a qué hora entras y monetiza tu comportamiento.',
+                web2Metric: 'Bajo (Dependiente del proveedor)',
+                web3Title: 'Autenticación criptográfica directa con tu Wallet',
+                web3Desc: 'Firmas un desafío criptográfico único desde tu billetera sin entregar contraseñas ni correos. Nadie actúa como intermediario ni rastrea tu actividad entre plataformas.',
+                web3Metric: 'Total (Soberanía criptográfica)'
+            },
+            breach: {
+                web2Title: 'Filtración masiva de millones de cuentas',
+                web2Desc: 'Como las empresas guardan gigantescas bases de datos con nombres, correos, contraseñas y documentos, un solo ataque informático expone la identidad de millones de usuarios.',
+                web2Metric: 'Crítico (Punto único de fallo)',
+                web3Title: 'Sin bases de datos centrales que hackear',
+                web3Desc: 'Tus credenciales residen cifradas únicamente en tu dispositivo personal. Al no existir un repositorio central con los datos de todos los usuarios, los ataques masivos pierden incentivo.',
+                web3Metric: 'Alto (Arquitectura distribuida)'
+            },
+            portability: {
+                web2Title: 'Datos atrapados en plataformas cerradas',
+                web2Desc: 'Si una red profesional o plataforma educativa cierra o cambia sus políticas, pierdes tu reputación digital o debes volver a tramitar copias físicas y apostillas desde cero.',
+                web2Metric: 'Limitado (Silos de información)',
+                web3Title: 'Credenciales portables e interoperables',
+                web3Desc: 'Gracias a los estándares abiertos del W3C, tus credenciales viajan contigo en tu wallet y funcionan en cualquier aplicación compatible a nivel global sin pedir permisos.',
+                web3Metric: 'Universal (Estándares abiertos W3C)'
+            }
+        };
+
+        function selectComparison(key) {
+            const buttons = ['login', 'breach', 'portability'];
+            buttons.forEach(item => {
+                const btn = document.getElementById(`scen-btn-${item}`);
+                if (item === key) {
+                    btn.className = 'p-3.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 text-left transition cursor-pointer';
+                } else {
+                    btn.className = 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/70 text-left transition cursor-pointer';
+                }
+            });
+
+            const data = comparisonData[key];
+            document.getElementById('comp-web2-title').textContent = data.web2Title;
+            document.getElementById('comp-web2-desc').textContent = data.web2Desc;
+            document.getElementById('comp-web2-metric').textContent = data.web2Metric;
+
+            document.getElementById('comp-web3-title').textContent = data.web3Title;
+            document.getElementById('comp-web3-desc').textContent = data.web3Desc;
+            document.getElementById('comp-web3-metric').textContent = data.web3Metric;
+        }
+
+        // Inicializar estado por defecto al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            selectZkpScenario('age');
+            selectComparison('login');
+        });
+    </script>
+</body>
+</html>
